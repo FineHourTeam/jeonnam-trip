@@ -1,6 +1,6 @@
 // 서비스 이용약관·개인정보 처리방침 본문 — 로그인 동의와 /terms·/privacy 화면이 함께 쓴다.
-// 본문은 한국어만 둔다(영어·일본어 화면에서도 한국어 본문을 보여 준다). 문자열 = 문단, 문자열 배열 = 목록.
-// 고치면 EFFECTIVE_DATE도 바꾸고, 바뀐 내용을 시행 7일 전(불리하면 30일 전)부터 알린다.
+// 한국어판이 원본이고 영어·일본어판(legal-en.ts·legal-ja.ts)은 같은 조항 순서의 번역본이다(내용이 다르면 한국어판이 우선).
+// 문자열 = 문단, 문자열 배열 = 목록. 고치면 세 판을 함께 고치고 시행일도 바꾼 뒤, 시행 7일 전(불리하면 30일 전)부터 알린다.
 export interface LegalDoc {
   title: string;
   effectiveDate: string;
@@ -18,9 +18,10 @@ export const NO_CONSENT: Consent = { age: false, terms: false, privacy: false };
 
 export const allAgreed = (c: Consent) => c.age && c.terms && c.privacy;
 
-const CONTACT_NAME = "김의현";
-const CONTACT_EMAIL = "akrenddl0611@gmail.com";
-const CONTACT_PHONE = "010-6878-4964";
+// 운영자·보호책임자 연락처 — 영어·일본어판(legal-en.ts·legal-ja.ts)도 이 값을 쓴다. 시행일을 바꾸면 세 판 모두 바꾼다.
+export const CONTACT_NAME = "김의현";
+export const CONTACT_EMAIL = "akrenddl0611@gmail.com";
+export const CONTACT_PHONE = "010-6878-4964";
 const EFFECTIVE_DATE = "2026. 11. 29.";
 
 export const TERMS: LegalDoc = {

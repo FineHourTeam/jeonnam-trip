@@ -1,11 +1,21 @@
-// 서비스 이용약관·개인정보 처리방침 화면 — 로그인 없이 누구나 볼 수 있다. 본문은 lib/legal.ts(한국어만).
+// 서비스 이용약관·개인정보 처리방침 화면 — 로그인 없이 누구나 볼 수 있다.
+// 본문은 화면 언어를 따른다: 한국어 원문(lib/legal.ts), 영어·일본어 번역본(lib/legal-en.ts·legal-ja.ts).
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/Seo";
 import { PRIVACY, TERMS } from "../lib/legal";
+import { PRIVACY_EN, TERMS_EN } from "../lib/legal-en";
+import { PRIVACY_JA, TERMS_JA } from "../lib/legal-ja";
+
+const DOCS = {
+  ko: { terms: TERMS, privacy: PRIVACY },
+  en: { terms: TERMS_EN, privacy: PRIVACY_EN },
+  ja: { terms: TERMS_JA, privacy: PRIVACY_JA },
+} as const;
 
 export default function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
   const { t, i18n } = useTranslation();
-  const doc = kind === "terms" ? TERMS : PRIVACY;
+  const lang = (["en", "ja"] as const).find((l) => i18n.language.startsWith(l)) ?? "ko";
+  const doc = DOCS[lang][kind];
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-10">
       <Seo title={doc.title} description={`머물전남 ${doc.title}`} />
@@ -14,8 +24,8 @@ export default function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
         <p className="text-muted-foreground text-sm">
           {t("legal.effectiveDate", { date: doc.effectiveDate })}
         </p>
-        {i18n.language !== "ko" && (
-          <p className="text-muted-foreground text-sm">{t("legal.koreanOnly")}</p>
+        {lang !== "ko" && (
+          <p className="text-muted-foreground text-sm">{t("legal.translationNote")}</p>
         )}
       </header>
       {doc.sections.map((s) => (
