@@ -1,4 +1,5 @@
 // S06 저장한 장소 카드 — 대표 사진(없으면 자리표시), 종류·지역, 한 줄 소개·오늘 영업·짧은 주소, 확인 필요 상태, 개인 태그·메모, 이 장소를 연결한 SNS 원문, 선택·고치기·저장 해제.
+import { photoFit } from "@/shared/lib/photo";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { paths } from "@/app/paths";
@@ -67,7 +68,12 @@ export function SavedPlaceCard({
   // 개인 장소·볼 수 없는 장소는 사진이 없다 — 장소 목록 카드(PlaceCard)와 같은 자리표시를 쓴다
   const photo = place?.photos[0];
   const thumb = photo ? (
-    <img src={photo} alt="" loading="lazy" className="size-20 shrink-0 rounded-md object-cover" />
+    <img
+      src={photo}
+      alt=""
+      loading="lazy"
+      className={`size-20 shrink-0 rounded-md ${photoFit(photo)}`}
+    />
   ) : (
     <div className="bg-background-subtle text-muted-foreground flex size-20 shrink-0 items-center justify-center rounded-md p-1 text-center text-xs">
       {t("card.noPhoto")}

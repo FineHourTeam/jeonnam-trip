@@ -1,6 +1,7 @@
 // S08 크리에이터 코스 상세 — 원문 출처(유튜브면 영상)·순서 기준·일차별 장소. 복사는 여행 시작(S09)에서 날짜를 받아 개인 초안으로 만든다.
 // 순서 기준이 편집자 구성·영상 등장이면 실제 방문 순서로 표현하지 않는다 (기능명세 §5).
 // 코스 지도는 일차 하나씩 번호 마커와 실제 자동차 경로로 보여 준다 (CourseDayMap).
+import { photoFit } from "@/shared/lib/photo";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
@@ -251,7 +252,7 @@ function PlaceRow({ index, place, note, selected }: PlaceRowProps) {
           src={photo}
           alt=""
           loading="lazy"
-          className="size-14 shrink-0 rounded-md object-cover"
+          className={`size-14 shrink-0 rounded-md ${photoFit(photo)}`}
         />
       ) : (
         <div className="bg-background-subtle text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-md text-xs">

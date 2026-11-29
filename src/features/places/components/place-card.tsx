@@ -1,3 +1,4 @@
+import { photoFit } from "@/shared/lib/photo";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { paths } from "@/app/paths";
@@ -28,7 +29,7 @@ export function PlaceCard({ place, selected = false, onToggle }: PlaceCardProps)
             src={photo}
             alt=""
             loading="lazy"
-            className="size-20 shrink-0 rounded-md object-cover"
+            className={`size-20 shrink-0 rounded-md ${photoFit(photo)}`}
           />
         ) : (
           <div className="bg-background-subtle text-muted-foreground flex size-20 shrink-0 items-center justify-center rounded-md text-xs">

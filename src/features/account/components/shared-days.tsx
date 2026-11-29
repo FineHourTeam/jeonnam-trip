@@ -2,6 +2,7 @@
 // 편집 화면(planner DayPanel)과 같은 시각 언어: 일차 탭 · 번호 카드 + 이동 구간 · 넓으면 오른쪽 지도.
 // 폭은 화면이 아니라 이 컴포넌트를 담는 컨테이너 기준으로 나눈다 — 좁은 공유 설정 미리보기에서도 한 단으로 보인다.
 // 지도·사진은 공유본 사본(장소 이름·종류·위치)과 공개 장소·축제 문서만 쓴다. 개인 메모·출발/종료 위치는 공유본에 없다.
+import { photoFit } from "@/shared/lib/photo";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -254,7 +255,7 @@ function SharedVisitCard({
               alt=""
               loading="lazy"
               decoding="async"
-              className="size-14 shrink-0 rounded-md object-cover"
+              className={`size-14 shrink-0 rounded-md ${photoFit(photo)}`}
             />
           )
         )}

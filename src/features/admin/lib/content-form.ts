@@ -286,6 +286,7 @@ export function valuesToFestival(id: string, v: FestivalValues, base?: Festival)
     photoCredit: opt(v.photoCredit),
     // 원문 링크는 수집 스크립트가 채운다 — 폼에 칸이 없으니 저장(전체 덮어쓰기) 때 그대로 넘긴다
     ...(base?.sources?.length ? { sources: base.sources } : {}),
+    ...(base?.tourapiContentId ? { tourapiContentId: base.tourapiContentId } : {}),
     state: v.state,
     stateNote: opt(v.stateNote),
     checks: {
@@ -416,6 +417,8 @@ export function valuesToPlace(id: string, v: PlaceValues, base?: Place): Place {
     ...(base?.photoCredit && v.photos.join("\n") === base.photos.join("\n")
       ? { photoCredit: base.photoCredit }
       : {}),
+    // TourAPI 짝 맞추기 열쇠 — 폼에 칸이 없으니 그대로 넘긴다
+    ...(base?.tourapiContentId ? { tourapiContentId: base.tourapiContentId } : {}),
     sources: v.sources.map((s): SourceLink => ({
       platform: s.platform,
       url: s.url,

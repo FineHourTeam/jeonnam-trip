@@ -1,3 +1,4 @@
+import { photoFit } from "@/shared/lib/photo";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { paths } from "@/app/paths";
@@ -35,7 +36,7 @@ export function CourseCard({ course, cover }: CourseCardProps) {
           alt=""
           loading="lazy"
           decoding="async"
-          className="aspect-video w-full object-cover"
+          className={`aspect-video w-full ${photoFit(cover)}`}
         />
       ) : (
         <div className="bg-background-subtle text-muted-foreground flex aspect-video w-full items-center justify-center px-4 text-center text-sm">

@@ -116,6 +116,7 @@ describe("content-form 변환", () => {
       sources: [
         { platform: "other", url: "https://www.namdokorea.com/x", label: "남도여행길잡이" },
       ],
+      tourapiContentId: "3486674",
     };
     const values = festivalSchema.parse(festivalToValues(sourced));
     expect(valuesToFestival("f1", values, sourced)).toEqual(sourced);
@@ -124,8 +125,9 @@ describe("content-form 변환", () => {
   it("장소 사진 출처는 사진이 그대로일 때만 남고, 사진을 바꾸면 버린다", () => {
     const credited: Place = {
       ...place,
-      photos: ["https://example.com/a.jpg"],
-      photoCredit: "사진: 강진군청 · 남도여행길잡이(namdokorea.com) · 공공누리 제4유형",
+      photos: ["https://tong.visitkorea.or.kr/a.jpg#kogl3"],
+      photoCredit: "사진: 한국관광공사 · 공공누리 제3유형",
+      tourapiContentId: "127480",
     };
     const values = placeSchema.parse(placeToValues(credited));
     expect(valuesToPlace("p1", values, credited)).toEqual(credited);
