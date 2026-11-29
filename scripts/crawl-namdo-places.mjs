@@ -3,14 +3,17 @@
 // 실행 (기본은 dry-run: 결과 JSON만 쓴다):
 //   node scripts/crawl-namdo-places.mjs --out <파일.json>
 //   GCP_TOKEN=$(gcloud auth print-access-token) node scripts/crawl-namdo-places.mjs --write --out <파일.json>
+//   GCP_TOKEN=... node scripts/crawl-namdo-places.mjs --write --sources-only --out <파일.json>
+//     → 이미 있는 장소 문서에 출처(원문 링크 sources, 사진 출처 photoCredit)만 채운다. 사진·코스·관리자 수정은 건드리지 않는다
 //
 // - 좌표·주소·전화·주차·소개·사진(최대 3장, 600px)은 사이트 값을 쓴다. 영업시간은 출처에 없어 전부 null(미확인)
 // - 자동 수집이라 확인 상태는 unverified. 출처·사진 제공처·수집일을 checks에 남긴다
+// - 공공누리 제4유형 출처표시: sources에 장소 원문 링크, photoCredit에 사진 제공처를 남겨 상세 화면에 보인다
 // - 문서 id는 출처 기준 고정(nd-p-<infoId>, nd-c-<courseId>) — 다시 돌리면 같은 문서를 덮어쓴다
 // - 코스는 사이트의 장소별 "여행코스"를 모은 것(이용자 코스 제외). 순서 근거가 편집자 구성이라 orderBasis는 editor_suggested
 // - 좌표가 없으면 주소로 네이버 지오코딩(NCP_ID·NCP_SECRET 있을 때)
 import { writeFileSync } from "node:fs";
-import { commitDocs, uploadImage } from "./lib/firebase-rest.mjs";
+import { commitDocs, getFields, patchFields, uploadImage } from "./lib/firebase-rest.mjs";
 import {
   SIGUN,
   SITE,
@@ -19,6 +22,10 @@ import {
   UA,
   geocode,
   get,
+  mergeNamdoSources,
+  namdoSource,
+  photoCredit,
+  placePageUrl,
   pool,
   postForm,
   text,
@@ -27,6 +34,7 @@ import {
 
 const args = process.argv.slice(2);
 const WRITE = args.includes("--write");
+const SOURCES_ONLY = args.includes("--sources-only");
 const OUT = args[args.indexOf("--out") + 1];
 const MAX_PHOTOS = 3;
 const CATEGORIES = ["관광", "먹거리", "숙박"];
@@ -114,9 +122,10 @@ function toPlace(v) {
         : {}),
       ...(summary ? { summary } : {}),
       photos: [],
+      ...(images.length ? { photoCredit: photoCredit(credits) } : {}),
       sources: [
         ...(homepage ? [{ platform: "official", url: homepage, label: "공식 홈페이지" }] : []),
-        { platform: "other", url: SITE, label: "남도여행길잡이" },
+        namdoSource(placePageUrl(v.area, v.infoId)),
       ],
       checks: {
         location: check(""),
@@ -193,10 +202,12 @@ async function main() {
       const { resultMap } = await postForm("/tour/info/ajaxInfoSelect.do", { infoId });
       const v = resultMap.infoVO;
       if (!v || !SIGUN[v.area]) return null;
-      const courses = await coursesOf(infoId);
+      // 출처만 채울 때는 코스·좌표 조회를 건너뛴다 (원 사이트·지오코딩 호출을 줄인다)
+      const courses = SOURCES_ONLY ? [] : await coursesOf(infoId);
       const row = toPlace(v);
       // 사이트 좌표가 없거나 전남 범위 밖이면 주소로 한 번 더 찾는다
-      if (!row.place.location) row.place.location = await geocode(row.place.address);
+      if (!row.place.location && !SOURCES_ONLY)
+        row.place.location = await geocode(row.place.address);
       return { ...row, courses };
     } catch (e) {
       report.errors.push(`${infoId}: ${e.message}`);
@@ -220,7 +231,25 @@ async function main() {
     .filter(Boolean);
   report.courses = courses.length;
 
-  if (WRITE) {
+  if (WRITE && SOURCES_ONLY) {
+    report.patched = 0;
+    await pool(places, 4, async ({ place }) => {
+      try {
+        const cur = await getFields("places", place.id, ["sources", "photos", "photoCredit"]);
+        if (!cur) return; // 아직 없는 문서는 만들지 않는다
+        await patchFields("places", place.id, {
+          sources: mergeNamdoSources(cur.sources, place.sources),
+          // 사진이 있고 출처가 비어 있을 때만 — 사진을 바꿨으면 운영자가 출처도 바꾼다
+          ...(cur.photos?.length && !cur.photoCredit && place.photoCredit
+            ? { photoCredit: place.photoCredit }
+            : {}),
+        });
+        report.patched++;
+      } catch (e) {
+        report.errors.push(`출처 ${place.id}: ${e.message}`);
+      }
+    });
+  } else if (WRITE) {
     await pool(places, 4, async (p) => {
       for (const [i, src] of p.photoSources.entries()) {
         try {
