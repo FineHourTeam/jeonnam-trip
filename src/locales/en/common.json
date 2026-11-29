@@ -67,5 +67,11 @@
     "wando": "Wando",
     "jindo": "Jindo",
     "sinan": "Sinan"
+  },
+  "legal": {
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "effectiveDate": "Effective {{date}}",
+    "koreanOnly": "This document is available in Korean only."
   }
 }

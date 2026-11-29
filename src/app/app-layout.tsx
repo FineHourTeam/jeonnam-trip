@@ -174,6 +174,17 @@ export function AppLayout() {
 
       <main className={cn("flex-1 md:pb-0", showTabs && "pb-20")}>
         <Outlet />
+        {showTabs && (
+          <footer className="text-muted-foreground mx-auto flex w-full max-w-screen-xl items-center gap-4 px-4 pt-6 pb-2 text-xs">
+            <span>머물전남</span>
+            <Link to={paths.terms} className="hover:text-foreground py-3">
+              {t("legal.terms")}
+            </Link>
+            <Link to={paths.privacy} className="text-foreground py-3 font-semibold">
+              {t("legal.privacy")}
+            </Link>
+          </footer>
+        )}
       </main>
 
       {showTabs && (

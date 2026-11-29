@@ -19,7 +19,19 @@
       "safari": "To sign in with Google, open the more (⋯) menu on the screen and tap 'Open in Safari'.",
       "openExternal": "Open in another browser"
     },
-    "sdkLoadError": "We couldn't open the Kakao login screen. Please check your network connection."
+    "sdkLoadError": "We couldn't open the Kakao login screen. Please check your network connection.",
+    "consent": {
+      "legend": "Agreements",
+      "all": "Agree to all",
+      "required": "Required",
+      "age": "I am 14 or older",
+      "terms": "I agree to the Terms of Service",
+      "privacy": "I agree to the collection and use of my personal information",
+      "view": "View",
+      "viewTerms": "View Terms of Service",
+      "viewPrivacy": "View Privacy Policy",
+      "hint": "Agree to all required items to log in."
+    }
   },
   "failure": {
     "cancelled": {
