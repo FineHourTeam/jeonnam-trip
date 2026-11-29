@@ -9,6 +9,7 @@
   },
   "directions": {
     "failed": "ルートを読み込めませんでした。",
-    "serverError": "ルート検索サーバーの応答エラー（{{status}}）"
+    "serverError": "ルート検索サーバーの応答エラー（{{status}}）",
+    "rateLimited": "ルートの検索が多すぎます。しばらくしてからもう一度お試しください。"
   }
 }
