@@ -85,7 +85,17 @@
     "confirmTitle": "로그아웃할까요?",
     "confirmWithDraft": "아직 저장하지 않은 작성 중 코스가 이 기기에서 지워져요. 저장한 코스는 다시 로그인하면 볼 수 있어요.",
     "confirmBody": "저장한 코스는 다시 로그인하면 볼 수 있어요.",
-    "confirmAction": "로그아웃하기"
+    "confirmAction": "로그아웃하기",
+    "delete": "계정 삭제",
+    "deleting": "삭제하는 중...",
+    "deleteTitle": "계정을 삭제할까요?",
+    "deleteBody": "저장한 코스·보관함·SNS 링크·공유 링크가 모두 지워지고 되돌릴 수 없어요. 다른 사람이 이미 복사한 코스는 그 사람에게 남아요.",
+    "deleteAction": "삭제하기",
+    "deleted": "계정과 저장한 정보를 삭제했어요.",
+    "deleteFailed": "계정을 삭제하지 못했어요. 네트워크를 확인하고 다시 시도해주세요.",
+    "reloginTitle": "다시 로그인해주세요",
+    "reloginBody": "계정을 안전하게 지우려면 로그인한 지 5분이 안 됐어야 해요. 다시 로그인한 뒤 이 화면에서 한 번 더 삭제해주세요.",
+    "reloginAction": "다시 로그인하기"
   },
   "myTrips": {
     "title": "내 여행",

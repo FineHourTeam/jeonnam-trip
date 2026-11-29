@@ -85,7 +85,17 @@
     "confirmTitle": "Log out?",
     "confirmWithDraft": "Your unsaved draft trip will be removed from this device. Saved trips will be there when you log in again.",
     "confirmBody": "Saved trips will be there when you log in again.",
-    "confirmAction": "Log out"
+    "confirmAction": "Log out",
+    "delete": "Delete account",
+    "deleting": "Deleting...",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your trips, saved places, SNS links, and share links will all be deleted and can't be restored. Trips others have already copied stay with them.",
+    "deleteAction": "Delete",
+    "deleted": "Your account and saved data were deleted.",
+    "deleteFailed": "We couldn't delete your account. Please check your network and try again.",
+    "reloginTitle": "Please log in again",
+    "reloginBody": "To delete your account safely, you need to have logged in within the last 5 minutes. Log in again, then delete it from this screen once more.",
+    "reloginAction": "Log in again"
   },
   "myTrips": {
     "title": "My trips",

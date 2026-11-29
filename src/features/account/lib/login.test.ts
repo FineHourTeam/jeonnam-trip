@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   externalOpenUrlOf,
   inAppBrowserOf,
+  isRecentLogin,
   kakaoCallbackOf,
   kakaoRedirectUriOf,
   loginFailureOf,
@@ -120,5 +121,16 @@ describe("inAppBrowserOf", () => {
       "intent://jeonnam-trip.web.app/login#Intent;scheme=https;package=com.android.chrome;end",
     );
     expect(externalOpenUrlOf({ app: "other", os: "ios" }, url)).toBeNull();
+  });
+});
+
+describe("isRecentLogin", () => {
+  const now = Date.parse("2026-11-29T10:00:00Z");
+  it("4분 안에 로그인했으면 바로 삭제할 수 있다", () => {
+    expect(isRecentLogin("2026-11-29T09:57:00Z", now)).toBe(true);
+  });
+  it("4분이 지났거나 시각을 읽을 수 없으면 다시 로그인해야 한다", () => {
+    expect(isRecentLogin("2026-11-29T09:55:59Z", now)).toBe(false);
+    expect(isRecentLogin("", now)).toBe(false);
   });
 });

@@ -123,3 +123,14 @@ export function externalOpenUrlOf(browser: InAppBrowser, url: string): string | 
   }
   return null;
 }
+
+/**
+ * Firebase는 마지막 로그인이 5분 넘게 지난 계정의 삭제를 막는다(auth/requires-recent-login).
+ * 계정 삭제는 데이터를 먼저 지우므로, 중간에 막혀 반쯤 지워지지 않게 시작 전에 확인한다 — 여유를 두고 4분.
+ */
+export const RECENT_LOGIN_MS = 4 * 60 * 1000;
+
+export function isRecentLogin(authTime: string, now: number): boolean {
+  const at = Date.parse(authTime);
+  return Number.isFinite(at) && now - at < RECENT_LOGIN_MS;
+}
