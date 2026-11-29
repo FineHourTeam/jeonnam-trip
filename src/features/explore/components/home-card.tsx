@@ -1,5 +1,6 @@
 // S01 홈 전용 카드 — 4:3 큰 사진 + 사진 오른쪽 아래에 반쯤 걸친 원형 지역 배지 + 아래 이름·보조 정보 (전남 관광 사이트 추천 여행지 참고).
 // 카드 전체가 상세로 가는 링크다. 축제·장소·코스 목록 화면의 카드는 따로 있고 이건 홈 가로 목록에만 쓴다.
+import { photoFit } from "@/shared/lib/photo";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -49,7 +50,7 @@ export function HomeCard({ to, photo, region, badge, children }: HomeCardProps) 
               alt=""
               loading="lazy"
               decoding="async"
-              className="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              className={`size-full ${photoFit(photo)} transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
             />
           ) : (
             t("card.noPhoto")

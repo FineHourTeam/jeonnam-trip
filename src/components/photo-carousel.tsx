@@ -9,6 +9,8 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { cn } from "@/lib/utils";
+import { photoFit } from "@/shared/lib/photo";
 
 interface PhotoCarouselProps {
   photos: string[];
@@ -20,7 +22,8 @@ interface PhotoCarouselProps {
   credit?: string;
 }
 
-const PHOTO = "aspect-video w-full rounded-lg object-cover";
+// 변경금지(공공누리 제3·4유형) 사진은 자르지 않는다 — photoFit
+const photo = (src: string | undefined) => cn("aspect-video w-full rounded-lg", photoFit(src));
 
 export function PhotoCarousel({ photos, alt, emptyLabel, credit }: PhotoCarouselProps) {
   const [api, setApi] = useState<CarouselApi>();
@@ -49,7 +52,7 @@ export function PhotoCarousel({ photos, alt, emptyLabel, credit }: PhotoCarousel
   return (
     <figure className="flex flex-col gap-1">
       {photos.length === 1 ? (
-        <img src={photos[0]} alt={alt(1)} loading="eager" className={PHOTO} />
+        <img src={photos[0]} alt={alt(1)} loading="eager" className={photo(photos[0])} />
       ) : (
         <Carousel setApi={setApi}>
           <CarouselContent>
@@ -60,7 +63,7 @@ export function PhotoCarousel({ photos, alt, emptyLabel, credit }: PhotoCarousel
                   alt={alt(i + 1)}
                   loading={i === 0 ? "eager" : "lazy"}
                   draggable={false}
-                  className={PHOTO}
+                  className={photo(src)}
                 />
               </CarouselItem>
             ))}

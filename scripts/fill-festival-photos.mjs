@@ -16,7 +16,7 @@
 // ponytail: 사진은 자동 검색하지 않고 매니페스트로만 받는다 — 출처 주소가 바뀌면 dry-run의 "이미지 확인 실패"로 드러나니 그때 매니페스트를 고친다
 import { readFileSync } from "node:fs";
 import { getFields, patchFields, uploadImage } from "./lib/firebase-rest.mjs";
-import { UA } from "./lib/namdo.mjs";
+import { UA, kogl4 } from "./lib/namdo.mjs";
 
 const args = process.argv.slice(2);
 const WRITE = args.includes("--write");
@@ -57,7 +57,8 @@ async function main() {
       const url = await uploadImage(`content/festivals/${id}/credited-01`, p.imageUrl, {
         "User-Agent": UA,
       });
-      await patchFields("festivals", id, { photos: [url], photoCredit: p.credit });
+      // 매니페스트 사진은 모두 공공누리 제4유형(변경금지) — 화면에서 자르지 않게 표시한다
+      await patchFields("festivals", id, { photos: [kogl4(url)], photoCredit: p.credit });
       report.written++;
     } catch (e) {
       report.errors.push(`${id} ${doc.name}: ${e.message}`);

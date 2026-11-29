@@ -103,10 +103,13 @@ export interface Place {
   phone?: string;
   /** 소개 글 (출처 원문 요약) */
   summary?: string;
+  /** 사진 주소. 끝의 "#kogl1"·"#kogl3"·"#kogl4"는 공공누리 유형 — 3·4(변경금지)는 화면에서 자르지 않는다 (shared/lib/photo.ts) */
   photos: string[];
   /** 사진 출처 표시 (예: "사진: 강진군청 · 남도여행길잡이(namdokorea.com) · 공공누리 제4유형") — 사진 아래에 그대로 보여 준다. 사진을 바꾸면 함께 바꾼다 */
   photoCredit?: string;
   sources: SourceLink[];
+  /** 한국관광공사 TourAPI 콘텐츠 ID — scripts/import-tourapi.mjs가 다음 갱신 때 짝을 찾는 열쇠 */
+  tourapiContentId?: string;
   checks: {
     location: FieldCheck;
     hours: FieldCheck;
@@ -171,11 +174,14 @@ export interface Festival {
   parking?: string;
   contact?: string;
   officialUrl?: string;
+  /** 사진 주소 — 장소와 같이 끝에 공공누리 유형("#kogl3")이 붙을 수 있다 */
   photos: string[];
   /** 사진 출처 표시 (예: "사진: 신안군청 · 공공누리 제4유형") — 이용 조건상 사진 아래에 그대로 보여 준다 */
   photoCredit?: string;
   /** 정보 원문 (제공처 이름 · 원문 링크) — 상세 "정보 출처와 확인"에 원문 보기 링크로 보여 준다 */
   sources?: SourceLink[];
+  /** 한국관광공사 TourAPI 콘텐츠 ID (장소와 같다) */
+  tourapiContentId?: string;
   /** 변경·취소 상태 — 취소는 상세 열람 가능, 신규 일정 추가 차단 */
   state: FestivalState;
   stateNote?: string;

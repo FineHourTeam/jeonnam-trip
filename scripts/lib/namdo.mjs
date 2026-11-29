@@ -94,6 +94,15 @@ export function mergeNamdoSources(current = [], fresh = []) {
   return [...current.filter((s) => !ours(s)), ...fresh.filter(ours)];
 }
 
+/** 수집 스크립트가 Storage에 올린 사진(…/01·02·03, credited-NN)인지 — 관리자가 올린 사진은 파일 이름이 시각 숫자다 */
+export const crawledPhoto = (url) =>
+  /\/content\/[a-z]+\/[^/]+\/(0\d|credited-\d+)\.\w+$/.test(
+    decodeURIComponent(url.split(/[?#]/)[0]),
+  );
+
+/** 공공누리 제4유형(변경금지) 표시를 사진 주소 끝에 붙인다 — 화면에서 자르지 않는다 (src/shared/lib/photo.ts) */
+export const kogl4 = (url) => (/#kogl\d$/.test(url) ? url : `${url}#kogl4`);
+
 /** 사이트 사진 — 원본 경로는 공개되지 않고 600px 썸네일만 내려준다 */
 export function thumbUrl(fileMap) {
   return `${SITE}${fileMap.filePath}/thumb/${fileMap.fileNm}_600.${fileMap.fileExt}`;

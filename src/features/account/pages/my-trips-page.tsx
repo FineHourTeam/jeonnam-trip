@@ -1,5 +1,6 @@
 // S11 내 여행 — 저장한 코스 카드(제목·날짜·지역·수정일·공개 상태)와 열기·복사·공유·삭제.
 // 삭제는 공유본을 먼저 막고 코스를 지운다. 저장·삭제가 실제로 성공하기 전에는 완료로 표시하지 않는다.
+import { photoFit } from "@/shared/lib/photo";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
@@ -279,7 +280,7 @@ function Thumb({
         alt=""
         loading="lazy"
         decoding="async"
-        className="size-12 rounded-md object-cover"
+        className={`size-12 rounded-md ${photoFit(photo)}`}
       />
     );
   return (
