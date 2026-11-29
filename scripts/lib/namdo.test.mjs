@@ -26,3 +26,9 @@ test("출처만 채울 때 운영자·공식 링크는 두고 남도여행 링�
   assert.deepEqual(mergeNamdoSources([official, old], [official, fresh]), [official, fresh]);
   assert.deepEqual(mergeNamdoSources(undefined, [fresh]), [fresh]);
 });
+
+test("남도여행 사진에는 제4유형(변경금지) 표시를 한 번만 붙인다", async () => {
+  const { kogl4 } = await import("./namdo.mjs");
+  assert.equal(kogl4("https://x/a.jpg?alt=media"), "https://x/a.jpg?alt=media#kogl4");
+  assert.equal(kogl4("https://x/a.jpg#kogl4"), "https://x/a.jpg#kogl4");
+});

@@ -53,6 +53,26 @@ export async function getFields(collection, id, fieldPaths) {
   return dec({ mapValue: { fields: (await res.json()).fields ?? {} } });
 }
 
+/** 컬렉션의 모든 문서에서 일부 필드만 읽는다 → [{ id, ...필드 }] */
+export async function listDocs(collection, fieldPaths) {
+  const out = [];
+  let pageToken = "";
+  do {
+    const q = new URLSearchParams({ pageSize: "300" });
+    for (const f of fieldPaths) q.append("mask.fieldPaths", f);
+    if (pageToken) q.set("pageToken", pageToken);
+    const res = await fetch(`https://firestore.googleapis.com/v1/${DOCS}/${collection}?${q}`, {
+      headers: auth(),
+    });
+    if (!res.ok) throw new Error(`list ${collection}: ${String(res.status)} ${await res.text()}`);
+    const page = await res.json();
+    for (const d of page.documents ?? [])
+      out.push({ id: d.name.split("/").pop(), ...dec({ mapValue: { fields: d.fields ?? {} } }) });
+    pageToken = page.nextPageToken ?? "";
+  } while (pageToken);
+  return out;
+}
+
 /** data에 있는 필드만 바꾼다(updateMask) — 나머지 필드는 그대로 두고, 없는 문서는 만들지 않는다 */
 export async function patchFields(collection, id, data) {
   const mask = Object.keys(data)

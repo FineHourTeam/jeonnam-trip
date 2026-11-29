@@ -25,6 +25,8 @@ import {
   UA,
   geocode,
   get,
+  crawledPhoto,
+  kogl4,
   mergeNamdoSources,
   namdoSource,
   photoCredit,
@@ -295,10 +297,13 @@ async function main() {
       try {
         const cur = await getFields("festivals", festival.id, ["sources", "photos", "photoCredit"]);
         if (!cur) continue; // 아직 없는 문서는 만들지 않는다
+        // 사진이 모두 수집 사진일 때만 변경금지 표시를 달고, 출처가 비어 있으면 채운다
+        // (fill-festival-photos가 넣은 출처는 그대로 둔다. 관리자가 사진을 바꿨으면 손대지 않는다)
+        const crawled = cur.photos?.length && cur.photos.every(crawledPhoto);
         await patchFields("festivals", festival.id, {
           sources: mergeNamdoSources(cur.sources, festival.sources),
-          // 사진이 있고 출처가 비어 있을 때만 — fill-festival-photos가 넣은 출처는 그대로 둔다
-          ...(cur.photos?.length && !cur.photoCredit && festival.photoCredit
+          ...(crawled ? { photos: cur.photos.map(kogl4) } : {}),
+          ...(crawled && !cur.photoCredit && festival.photoCredit
             ? { photoCredit: festival.photoCredit }
             : {}),
         });
@@ -312,10 +317,12 @@ async function main() {
       for (const [i, src] of f.photoSources.entries()) {
         try {
           f.festival.photos.push(
-            await uploadImage(
-              `content/festivals/${f.festival.id}/${String(i + 1).padStart(2, "0")}`,
-              src,
-              { "User-Agent": UA },
+            kogl4(
+              await uploadImage(
+                `content/festivals/${f.festival.id}/${String(i + 1).padStart(2, "0")}`,
+                src,
+                { "User-Agent": UA },
+              ),
             ),
           );
         } catch (e) {
