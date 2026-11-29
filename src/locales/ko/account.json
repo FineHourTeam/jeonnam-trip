@@ -19,7 +19,19 @@
       "safari": "Google 계정으로 로그인하려면 화면의 더보기(⋯) 메뉴에서 'Safari로 열기'를 눌러 열어주세요.",
       "openExternal": "다른 브라우저로 열기"
     },
-    "sdkLoadError": "카카오 로그인 화면을 열지 못했어요. 네트워크 연결을 확인해 주세요."
+    "sdkLoadError": "카카오 로그인 화면을 열지 못했어요. 네트워크 연결을 확인해 주세요.",
+    "consent": {
+      "legend": "약관 동의",
+      "all": "모두 동의해요",
+      "required": "필수",
+      "age": "만 14세 이상이에요",
+      "terms": "서비스 이용약관에 동의해요",
+      "privacy": "개인정보 수집·이용에 동의해요",
+      "view": "보기",
+      "viewTerms": "서비스 이용약관 보기",
+      "viewPrivacy": "개인정보 처리방침 보기",
+      "hint": "필수 항목에 모두 동의하면 로그인할 수 있어요."
+    }
   },
   "failure": {
     "cancelled": {
@@ -73,7 +85,17 @@
     "confirmTitle": "로그아웃할까요?",
     "confirmWithDraft": "아직 저장하지 않은 작성 중 코스가 이 기기에서 지워져요. 저장한 코스는 다시 로그인하면 볼 수 있어요.",
     "confirmBody": "저장한 코스는 다시 로그인하면 볼 수 있어요.",
-    "confirmAction": "로그아웃하기"
+    "confirmAction": "로그아웃하기",
+    "delete": "계정 삭제",
+    "deleting": "삭제하는 중...",
+    "deleteTitle": "계정을 삭제할까요?",
+    "deleteBody": "저장한 코스·보관함·SNS 링크·공유 링크가 모두 지워지고 되돌릴 수 없어요. 다른 사람이 이미 복사한 코스는 그 사람에게 남아요.",
+    "deleteAction": "삭제하기",
+    "deleted": "계정과 저장한 정보를 삭제했어요.",
+    "deleteFailed": "계정을 삭제하지 못했어요. 네트워크를 확인하고 다시 시도해주세요.",
+    "reloginTitle": "다시 로그인해주세요",
+    "reloginBody": "계정을 안전하게 지우려면 로그인한 지 5분이 안 됐어야 해요. 다시 로그인한 뒤 이 화면에서 한 번 더 삭제해주세요.",
+    "reloginAction": "다시 로그인하기"
   },
   "myTrips": {
     "title": "내 여행",

@@ -8,6 +8,7 @@ import {
   signOutUser,
   startKakaoLogin,
 } from "../api/auth-api";
+import { deleteMyAccount } from "../api/account-api";
 import { kakaoRedirectUriOf, type LoginProvider } from "../lib/login";
 import { useKakaoLoginStore } from "./use-kakao-login-store";
 
@@ -56,6 +57,18 @@ export function useSignOut() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: signOutUser,
+    onSuccess: () => {
+      qc.clear();
+      useTripDraftStore.getState().clear();
+    },
+  });
+}
+
+/** 계정 삭제(회원 탈퇴) — 서버 데이터와 로그인 계정을 지운 뒤 로그아웃 때처럼 캐시와 작성 중 초안도 지운다 */
+export function useDeleteAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: deleteMyAccount,
     onSuccess: () => {
       qc.clear();
       useTripDraftStore.getState().clear();

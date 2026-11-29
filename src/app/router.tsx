@@ -21,6 +21,7 @@ const TripNewPage = lazy(() => import("@/features/planner/pages/trip-new-page"))
 const TripEditPage = lazy(() => import("@/features/planner/pages/trip-edit-page"));
 const LoginPage = lazy(() => import("@/features/account/pages/login-page"));
 const KakaoCallbackPage = lazy(() => import("@/features/account/pages/kakao-callback-page"));
+const LegalPage = lazy(() => import("@/features/account/pages/legal-page"));
 const AccountPage = lazy(() => import("@/features/account/pages/account-page"));
 const MyTripsPage = lazy(() => import("@/features/account/pages/my-trips-page"));
 const TripSharePage = lazy(() => import("@/features/account/pages/trip-share-page"));
@@ -59,6 +60,8 @@ export const router = createBrowserRouter([
       { path: patterns.sharedTrip, element: page(<SharedTripPage />) },
       { path: paths.login, element: page(<LoginPage />) },
       { path: paths.kakaoCallback, element: page(<KakaoCallbackPage />) },
+      { path: paths.terms, element: page(<LegalPage kind="terms" />) },
+      { path: paths.privacy, element: page(<LegalPage kind="privacy" />) },
       {
         element: <ProtectedRoute />,
         children: [

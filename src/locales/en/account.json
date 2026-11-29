@@ -19,7 +19,19 @@
       "safari": "To sign in with Google, open the more (⋯) menu on the screen and tap 'Open in Safari'.",
       "openExternal": "Open in another browser"
     },
-    "sdkLoadError": "We couldn't open the Kakao login screen. Please check your network connection."
+    "sdkLoadError": "We couldn't open the Kakao login screen. Please check your network connection.",
+    "consent": {
+      "legend": "Agreements",
+      "all": "Agree to all",
+      "required": "Required",
+      "age": "I am 14 or older",
+      "terms": "I agree to the Terms of Service",
+      "privacy": "I agree to the collection and use of my personal information",
+      "view": "View",
+      "viewTerms": "View Terms of Service",
+      "viewPrivacy": "View Privacy Policy",
+      "hint": "Agree to all required items to log in."
+    }
   },
   "failure": {
     "cancelled": {
@@ -73,7 +85,17 @@
     "confirmTitle": "Log out?",
     "confirmWithDraft": "Your unsaved draft trip will be removed from this device. Saved trips will be there when you log in again.",
     "confirmBody": "Saved trips will be there when you log in again.",
-    "confirmAction": "Log out"
+    "confirmAction": "Log out",
+    "delete": "Delete account",
+    "deleting": "Deleting...",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your trips, saved places, SNS links, and share links will all be deleted and can't be restored. Trips others have already copied stay with them.",
+    "deleteAction": "Delete",
+    "deleted": "Your account and saved data were deleted.",
+    "deleteFailed": "We couldn't delete your account. Please check your network and try again.",
+    "reloginTitle": "Please log in again",
+    "reloginBody": "To delete your account safely, you need to have logged in within the last 5 minutes. Log in again, then delete it from this screen once more.",
+    "reloginAction": "Log in again"
   },
   "myTrips": {
     "title": "My trips",

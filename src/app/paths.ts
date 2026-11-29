@@ -26,6 +26,8 @@ export const paths = {
   login: "/login",
   /** 카카오 로그인 후 돌아오는 곳 — 카카오 콘솔·서버(authKakao) 허용 목록과 같아야 한다 */
   kakaoCallback: "/auth/kakao/callback",
+  terms: "/terms",
+  privacy: "/privacy",
   account: "/account",
   admin: "/admin",
   adminList: (kind: AdminKind) => `/admin/${kind}`,

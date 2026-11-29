@@ -15,6 +15,8 @@ import { expect, test } from "@playwright/test";
 const ROUTES: { path: string; expectText?: RegExp; live?: boolean; needsData?: boolean }[] = [
   { path: "/", expectText: /열리는 축제/, live: true },
   { path: "/login", expectText: /Google 계정으로 로그인/ },
+  { path: "/terms", expectText: /제14조 \(문의\)/ },
+  { path: "/privacy", expectText: /개인정보 보호책임자/ },
   { path: "/festivals", expectText: /축제 \d+개/, live: true, needsData: true },
   { path: "/places", expectText: /장소 [\d,]+곳/, live: true, needsData: true },
   { path: "/creators", expectText: /코스 \d+개/, live: true, needsData: true },

@@ -67,5 +67,11 @@
     "wando": "莞島郡",
     "jindo": "珍島郡",
     "sinan": "新安郡"
+  },
+  "legal": {
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー",
+    "effectiveDate": "施行日 {{date}}",
+    "translationNote": "この文書は便宜上の翻訳です。韓国語の原文と内容が異なる場合は、韓国語の原文が優先されます。"
   }
 }
