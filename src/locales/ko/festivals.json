@@ -79,6 +79,7 @@
     },
     "collectedOn": "{{date}} 수집",
     "checkedOn": "{{date}} 확인",
+    "viewSource": "{{label}} 원문 보기",
     "sources": "출처: {{sources}}",
     "disclaimer": "자동 수집했거나 확인 당시 기준인 정보예요. 방문 전에 주최 측 공식 안내를 한 번 더 확인해 주세요."
   },

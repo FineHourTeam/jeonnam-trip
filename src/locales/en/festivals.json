@@ -80,6 +80,7 @@
     },
     "collectedOn": "Collected {{date}}",
     "checkedOn": "Checked {{date}}",
+    "viewSource": "View source on {{label}}",
     "sources": "Sources: {{sources}}",
     "disclaimer": "This info was collected automatically or reflects when it was checked. Please confirm with the organizer's official guide before you visit."
   },

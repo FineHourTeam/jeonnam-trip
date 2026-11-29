@@ -4,6 +4,8 @@
 //   node scripts/crawl-namdo-festivals.mjs --year 2026 --out <파일.json>
 //   GCP_TOKEN=$(gcloud auth print-access-token) NCP_ID=... NCP_SECRET=... \
 //     node scripts/crawl-namdo-festivals.mjs --year 2026 --write
+//   GCP_TOKEN=... node scripts/crawl-namdo-festivals.mjs --year 2026 --write --sources-only
+//     → 이미 있는 축제 문서에 출처(원문 링크 sources, 비어 있으면 사진 출처 photoCredit)만 채운다. 나머지 필드는 그대로 둔다
 //
 // - 상세 페이지가 있는 축제: 이름·기간·주소·설명·홈페이지·사진. 좌표는 주소를 네이버 지오코딩으로 변환(NCP_ID·NCP_SECRET 있을 때)
 // - 축제전체일정 표에만 있는 축제: 날짜가 정확히 적힌 것만 이름·시군·기간으로 (주소·사진 없음)
@@ -14,7 +16,7 @@
 // ponytail: HTML을 정규식으로 읽는다 — 사이트 마크업이 바뀌면 깨지므로, 깨지면 dry-run 결과부터 확인한다
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { commitDocs, uploadImage } from "./lib/firebase-rest.mjs";
+import { commitDocs, getFields, patchFields, uploadImage } from "./lib/firebase-rest.mjs";
 import {
   SIGUN,
   SITE,
@@ -23,6 +25,9 @@ import {
   UA,
   geocode,
   get,
+  mergeNamdoSources,
+  namdoSource,
+  photoCredit,
   text,
   thumbUrl,
 } from "./lib/namdo.mjs";
@@ -34,7 +39,9 @@ const arg = (name) => {
 };
 const YEAR = Number(arg("--year") ?? new Date().getFullYear());
 const WRITE = args.includes("--write");
+const SOURCES_ONLY = args.includes("--sources-only");
 const OUT = arg("--out");
+const SCHEDULE_URL = `${SITE}/content/view.do?menuCd=T007005002`;
 
 function dateRange(start, end) {
   const out = [];
@@ -169,6 +176,8 @@ function toFestival({
   contact,
   officialUrl,
   photos,
+  sourceUrl,
+  hasPhotos,
 }) {
   return {
     id,
@@ -185,6 +194,9 @@ function toFestival({
     ...(contact ? { contact } : {}),
     ...(officialUrl ? { officialUrl } : {}),
     photos,
+    // 공공누리 제4유형 출처표시 — 축제 원문 링크와 사진 출처를 상세 화면에 보인다
+    ...(hasPhotos ? { photoCredit: photoCredit() } : {}),
+    sources: [namdoSource(sourceUrl)],
     state: "scheduled",
     checks: {
       schedule: check("unverified"),
@@ -224,7 +236,7 @@ async function main() {
         const main = await multimediaImage(it.multimediaId);
         if (main && !sources.includes(main)) sources.unshift(main);
       }
-      const location = await geocode(d.address);
+      const location = SOURCES_ONLY ? null : await geocode(d.address);
       if (location) report.geocoded++;
       festivals.push({
         festival: toFestival({
@@ -239,6 +251,8 @@ async function main() {
           contact: d.phone || undefined,
           officialUrl: d.homepage ?? d.url,
           photos: [],
+          sourceUrl: d.url,
+          hasPhotos: sources.length > 0,
         }),
         photoSources: sources,
         sourceUrl: d.url,
@@ -266,14 +280,34 @@ async function main() {
         summary: r.note || undefined,
         location: null,
         photos: [],
+        sourceUrl: SCHEDULE_URL,
+        hasPhotos: false,
       }),
       photoSources: [],
-      sourceUrl: `${SITE}/content/view.do?menuCd=T007005002`,
+      sourceUrl: SCHEDULE_URL,
     });
     report.tableOnly++;
   }
 
-  if (WRITE) {
+  if (WRITE && SOURCES_ONLY) {
+    report.patched = 0;
+    for (const { festival } of festivals) {
+      try {
+        const cur = await getFields("festivals", festival.id, ["sources", "photos", "photoCredit"]);
+        if (!cur) continue; // 아직 없는 문서는 만들지 않는다
+        await patchFields("festivals", festival.id, {
+          sources: mergeNamdoSources(cur.sources, festival.sources),
+          // 사진이 있고 출처가 비어 있을 때만 — fill-festival-photos가 넣은 출처는 그대로 둔다
+          ...(cur.photos?.length && !cur.photoCredit && festival.photoCredit
+            ? { photoCredit: festival.photoCredit }
+            : {}),
+        });
+        report.patched++;
+      } catch (e) {
+        report.errors.push(`출처 ${festival.id}: ${e.message}`);
+      }
+    }
+  } else if (WRITE) {
     for (const f of festivals) {
       for (const [i, src] of f.photoSources.entries()) {
         try {

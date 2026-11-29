@@ -71,6 +71,29 @@ export const text = (html) =>
     .replace(/\s*\n\s*/g, "\n")
     .trim();
 
+// ── 출처표시 (공공누리 제4유형: 원문 링크 + 사진 제공처) ──
+
+/** 상세 화면 "남도여행길잡이 원문 보기" 링크 */
+export const namdoSource = (url) => ({ platform: "other", url, label: "남도여행길잡이" });
+
+/** 장소 원문 — 시군 목록 화면이 infoId의 장소를 골라 연다. 메뉴 번호(T002001001~022)는 SIGUN 순서와 같다 */
+export function placePageUrl(areaLabel, infoId) {
+  const n = String(Object.keys(SIGUN).indexOf(areaLabel) + 1).padStart(3, "0");
+  return `${SITE}/tour/info/area/areaList.do?menuCd=T002001${n}&area=AREA_${SIGUN[areaLabel].toUpperCase()}&infoId=${infoId}`;
+}
+
+/** 사진 아래에 그대로 보이는 출처 문구 — 제공처(시군·촬영자)가 있으면 앞에 둔다 */
+export function photoCredit(providers = []) {
+  const who = providers.length ? `${providers.join(", ")} · ` : "";
+  return `사진: ${who}남도여행길잡이(namdokorea.com) · 공공누리 제4유형`;
+}
+
+/** --sources-only: 운영자·다른 출처 링크는 두고 남도여행 링크만 새것으로 바꾼다 */
+export function mergeNamdoSources(current = [], fresh = []) {
+  const ours = (s) => s.url.startsWith(SITE);
+  return [...current.filter((s) => !ours(s)), ...fresh.filter(ours)];
+}
+
 /** 사이트 사진 — 원본 경로는 공개되지 않고 600px 썸네일만 내려준다 */
 export function thumbUrl(fileMap) {
   return `${SITE}${fileMap.filePath}/thumb/${fileMap.fileNm}_600.${fileMap.fileExt}`;

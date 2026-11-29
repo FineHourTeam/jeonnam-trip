@@ -104,6 +104,8 @@ export interface Place {
   /** 소개 글 (출처 원문 요약) */
   summary?: string;
   photos: string[];
+  /** 사진 출처 표시 (예: "사진: 강진군청 · 남도여행길잡이(namdokorea.com) · 공공누리 제4유형") — 사진 아래에 그대로 보여 준다. 사진을 바꾸면 함께 바꾼다 */
+  photoCredit?: string;
   sources: SourceLink[];
   checks: {
     location: FieldCheck;
@@ -172,6 +174,8 @@ export interface Festival {
   photos: string[];
   /** 사진 출처 표시 (예: "사진: 신안군청 · 공공누리 제4유형") — 이용 조건상 사진 아래에 그대로 보여 준다 */
   photoCredit?: string;
+  /** 정보 원문 (제공처 이름 · 원문 링크) — 상세 "정보 출처와 확인"에 원문 보기 링크로 보여 준다 */
+  sources?: SourceLink[];
   /** 변경·취소 상태 — 취소는 상세 열람 가능, 신규 일정 추가 차단 */
   state: FestivalState;
   stateNote?: string;

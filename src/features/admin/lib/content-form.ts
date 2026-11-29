@@ -284,6 +284,8 @@ export function valuesToFestival(id: string, v: FestivalValues, base?: Festival)
     officialUrl: opt(v.officialUrl),
     photos: v.photos,
     photoCredit: opt(v.photoCredit),
+    // 원문 링크는 수집 스크립트가 채운다 — 폼에 칸이 없으니 저장(전체 덮어쓰기) 때 그대로 넘긴다
+    ...(base?.sources?.length ? { sources: base.sources } : {}),
     state: v.state,
     stateNote: opt(v.stateNote),
     checks: {
@@ -410,6 +412,10 @@ export function valuesToPlace(id: string, v: PlaceValues, base?: Place): Place {
     phone: opt(v.phone),
     summary: opt(v.summary),
     photos: v.photos,
+    // 사진 출처는 수집 스크립트가 채운다 — 사진이 그대로일 때만 넘기고, 사진을 바꾸면 버린다
+    ...(base?.photoCredit && v.photos.join("\n") === base.photos.join("\n")
+      ? { photoCredit: base.photoCredit }
+      : {}),
     sources: v.sources.map((s): SourceLink => ({
       platform: s.platform,
       url: s.url,

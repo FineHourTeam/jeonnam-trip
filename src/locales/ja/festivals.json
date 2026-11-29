@@ -79,6 +79,7 @@
     },
     "collectedOn": "{{date}} 収集",
     "checkedOn": "{{date}} 確認",
+    "viewSource": "{{label}}の原文を見る",
     "sources": "出典：{{sources}}",
     "disclaimer": "自動収集した情報、または確認時点の情報です。お出かけ前に主催者の公式案内をもう一度ご確認ください。"
   },
