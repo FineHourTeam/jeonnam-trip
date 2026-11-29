@@ -31,7 +31,8 @@ export interface NaverCredentials {
   clientSecret: string;
 }
 
-export const MAX_LEGS = 30;
+// 앱은 구간마다 따로 요청한다 (legs 1개). 상한은 한 요청으로 네이버 호출을 몰아 쓰지 못하게 막는 용도다.
+export const MAX_LEGS = 10;
 export const MAX_BODY_BYTES = 16 * 1024;
 const NAVER_TIMEOUT_MS = 8000;
 // ponytail: 고정 동시 호출 수, 네이버 QPS 한도에 걸리면 낮추거나 큐로 바꾼다
@@ -198,4 +199,139 @@ export async function getDirections(
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, body.legs.length) }, worker));
   return { legs };
+}
+// ── 비용 방어: IP별 요청 제한 · 좌표 캐시 · 하루 전체 네이버 호출 상한 ──
+// 운영 숫자와 콘솔 예산 알림은 docs/handover/01_운영가이드.md § 10.
+
+/** IP 하나가 조회할 수 있는 구간 수 (캐시 적중 포함) */
+export const LIMIT_PER_MINUTE = 60;
+export const LIMIT_PER_DAY = 500;
+/** 하루 전체 네이버 Directions 호출 상한 (캐시에 없는 구간만 센다) — NCP 콘솔의 일 한도보다 낮게 둔다 */
+export const NAVER_DAILY_CAP = 2_000;
+/** 경로 캐시 유효 기간 — 같은 좌표 쌍은 하루 동안 네이버를 다시 부르지 않는다 */
+export const CACHE_TTL_MS = 24 * 60 * 60_000;
+
+const DAY_MS = 24 * 60 * 60_000;
+const KST_OFFSET_MS = 9 * 60 * 60_000;
+
+export interface Limited {
+  status: 429;
+  retryAfterSec: number;
+  error: string;
+}
+
+/** 한국 날짜 YYYY-MM-DD — 일일 한도는 한국 자정에 초기화한다 */
+export function kstDay(nowMs: number): string {
+  return new Date(nowMs + KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function secondsToKstMidnight(nowMs: number): number {
+  return Math.ceil((DAY_MS - ((nowMs + KST_OFFSET_MS) % DAY_MS)) / 1000);
+}
+
+/**
+ * 제한 키 — Hosting(Fastly)이 넣는 fastly-client-ip, 없으면 x-forwarded-for 첫 값.
+ * ponytail: 함수 URL을 직접 부르면 두 헤더를 꾸밀 수 있어 IP별 제한은 최선 노력이다. 하드 상한은 NAVER_DAILY_CAP,
+ * 더 막아야 하면 App Check를 붙인다.
+ */
+export function clientKey(headers: Record<string, string | string[] | undefined>): string {
+  const fastly = headers["fastly-client-ip"];
+  if (typeof fastly === "string" && fastly) return fastly;
+  const xff = headers["x-forwarded-for"];
+  return (Array.isArray(xff) ? xff[0] : xff)?.split(",")[0]?.trim() || "unknown";
+}
+
+/**
+ * IP별 분당·일일 구간 수 제한. 넘으면 Limited, 통과하면 null (이때만 센다).
+ * ponytail: 인스턴스 메모리 카운터라 maxInstances(10)만큼 느슨하고 콜드 스타트에 초기화된다.
+ */
+export function createRateLimiter(
+  perMinute = LIMIT_PER_MINUTE,
+  perDay = LIMIT_PER_DAY,
+  maxTracked = 20_000,
+) {
+  let day = "";
+  const hits = new Map<string, { minute: number; minuteCount: number; dayCount: number }>();
+  return (key: string, legs: number, nowMs: number): Limited | null => {
+    const today = kstDay(nowMs);
+    if (today !== day || hits.size > maxTracked) {
+      hits.clear();
+      day = today;
+    }
+    const minute = Math.floor(nowMs / 60_000);
+    const h = hits.get(key) ?? { minute, minuteCount: 0, dayCount: 0 };
+    if (h.minute !== minute) {
+      h.minute = minute;
+      h.minuteCount = 0;
+    }
+    if (h.dayCount + legs > perDay) {
+      return {
+        status: 429,
+        retryAfterSec: secondsToKstMidnight(nowMs),
+        error: "이 네트워크에서 오늘 조회할 수 있는 경로 수를 넘었어요. 내일 다시 시도해 주세요.",
+      };
+    }
+    if (h.minuteCount + legs > perMinute) {
+      return {
+        status: 429,
+        retryAfterSec: 60 - Math.floor((nowMs % 60_000) / 1000),
+        error: "짧은 시간에 경로를 너무 많이 조회했어요. 1분 뒤에 다시 시도해 주세요.",
+      };
+    }
+    h.minuteCount += legs;
+    h.dayCount += legs;
+    hits.set(key, h);
+    return null;
+  };
+}
+
+/** 캐시 키 — 좌표를 소수 넷째 자리(약 10m)로 반올림해 거의 같은 지점끼리는 결과를 함께 쓴다 */
+export function cacheKey(req: LegRequest): string {
+  const r = (n: number) => n.toFixed(4);
+  return `${r(req.from.lat)},${r(req.from.lng)}_${r(req.to.lat)},${r(req.to.lng)}`;
+}
+
+/** 캐시·사용량 저장소 — 운영은 Firestore(index.ts), 테스트는 메모리 */
+export interface DirectionsStore {
+  /** 키마다 아직 유효한 결과, 없거나 만료면 undefined */
+  readCache(keys: string[]): Promise<(LegResult | undefined)[]>;
+  writeCache(entries: { key: string; leg: LegResult }[]): Promise<void>;
+  /** 그날(한국 날짜) 네이버 호출 수 */
+  usedOn(day: string): Promise<number>;
+  addUsage(day: string, n: number): Promise<void>;
+}
+
+/** 캐시에 있으면 그대로, 없는 구간만 하루 상한 안에서 네이버를 부르고 성공 결과를 캐시에 남긴다 */
+export async function resolveLegs(
+  legs: LegRequest[],
+  store: DirectionsStore,
+  fetchMany: (legs: LegRequest[]) => Promise<LegResult[]>,
+  nowMs: number,
+  dailyCap = NAVER_DAILY_CAP,
+): Promise<LegResult[] | Limited> {
+  const keys = legs.map(cacheKey);
+  const out = await store.readCache(keys);
+  const misses = legs.flatMap((_, i) => (out[i] ? [] : [i]));
+  if (misses.length > 0) {
+    const day = kstDay(nowMs);
+    if ((await store.usedOn(day)) + misses.length > dailyCap) {
+      return {
+        status: 429,
+        retryAfterSec: secondsToKstMidnight(nowMs),
+        error:
+          "오늘은 경로 조회가 많아 잠시 멈췄어요. 장소 순서와 시간은 계속 편집할 수 있고, 경로는 내일 다시 조회해 주세요.",
+      };
+    }
+    // 부르기 전에 먼저 센다 — 동시에 들어온 요청이 상한을 크게 넘지 않도록
+    await store.addUsage(day, misses.length);
+    const fetched = await fetchMany(misses.map((i) => legs[i]!));
+    const fresh: { key: string; leg: LegResult }[] = [];
+    misses.forEach((i, k) => {
+      const leg = fetched[k]!;
+      out[i] = leg;
+      if (leg.status === "ok") fresh.push({ key: keys[i]!, leg });
+    });
+    if (fresh.length > 0) await store.writeCache(fresh);
+  }
+  return out as LegResult[];
 }

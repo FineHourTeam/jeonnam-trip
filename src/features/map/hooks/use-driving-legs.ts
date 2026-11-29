@@ -3,7 +3,7 @@
 import { useQueries } from "@tanstack/react-query";
 import i18n from "@/lib/i18n";
 import type { LegRequest, LegResult } from "@/shared/domain";
-import { fetchDrivingLeg } from "../api/directions-api";
+import { DirectionsLimitError, fetchDrivingLeg } from "../api/directions-api";
 
 export const directionsKeys = {
   all: ["directions"] as const,
@@ -28,13 +28,16 @@ export function useDrivingLegs(requests: (LegRequest | null)[]) {
       },
       enabled: r !== null,
       staleTime: 10 * 60_000,
-      retry: 1,
+      // 요청 제한(429)은 바로 다시 불러도 또 막힌다 — 사용자가 안내를 보고 다시 시도한다
+      retry: (count: number, error: Error) => !(error instanceof DirectionsLimitError) && count < 1,
     })),
     combine: (results) => ({
       legs: results.map((q, i): LegState => {
         if (requests[i] === null) return { status: "skipped" };
         if (q.data) return q.data;
         // 클라이언트가 만드는 실패 사유만 번역한다 (서버가 준 사유는 그대로)
+        if (q.error instanceof DirectionsLimitError)
+          return { status: "failed", reason: q.error.message };
         if (q.isError)
           return { status: "failed", reason: i18n.t("directions.failed", { ns: "map" }) };
         return { status: "pending" };

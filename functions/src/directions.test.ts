@@ -3,11 +3,18 @@ import assert from "node:assert/strict";
 import {
   BadRequestError,
   MAX_LEGS,
+  cacheKey,
+  clientKey,
+  createRateLimiter,
   fetchLeg,
   getDirections,
+  kstDay,
   parseDirectionsBody,
+  resolveLegs,
   toLegResult,
+  type DirectionsStore,
   type LegRequest,
+  type LegResult,
 } from "./directions.ts";
 
 const leg: LegRequest = { from: { lat: 34.81, lng: 126.39 }, to: { lat: 34.76, lng: 127.66 } };
@@ -145,4 +152,103 @@ test("parseDirectionsBody: 잘못된 입력은 BadRequestError", () => {
   ]) {
     assert.throws(() => parseDirectionsBody(bad), BadRequestError, JSON.stringify(bad));
   }
+});
+
+test("createRateLimiter: 분당·일일 구간 수를 넘으면 429, 1분이 지나면 다시 통과", () => {
+  const limit = createRateLimiter(3, 5);
+  const t0 = Date.UTC(2026, 10, 29, 3, 0, 0);
+  assert.equal(limit("1.1.1.1", 2, t0), null);
+  assert.equal(limit("1.1.1.1", 1, t0), null);
+  const perMinute = limit("1.1.1.1", 1, t0 + 1_000);
+  assert.equal(perMinute?.status, 429);
+  assert.match(perMinute?.error ?? "", /1분 뒤/);
+  assert.equal(limit("2.2.2.2", 1, t0), null, "다른 IP는 따로 센다");
+  assert.equal(limit("1.1.1.1", 2, t0 + 60_000), null);
+  const perDay = limit("1.1.1.1", 1, t0 + 120_000);
+  assert.equal(perDay?.status, 429);
+  assert.match(perDay?.error ?? "", /내일/);
+  // 한국 자정(UTC 15시)이 지나면 일일 한도가 초기화된다
+  assert.equal(limit("1.1.1.1", 1, Date.UTC(2026, 10, 29, 15, 0, 1)), null);
+});
+
+test("kstDay: 한국 날짜 기준", () => {
+  assert.equal(kstDay(Date.UTC(2026, 10, 29, 14, 59)), "2026-11-29");
+  assert.equal(kstDay(Date.UTC(2026, 10, 29, 15, 0)), "2026-11-30");
+});
+
+test("clientKey: fastly-client-ip 우선, 없으면 x-forwarded-for 첫 값", () => {
+  assert.equal(
+    clientKey({ "fastly-client-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1" }),
+    "9.9.9.9",
+  );
+  assert.equal(clientKey({ "x-forwarded-for": "1.1.1.1, 10.0.0.1" }), "1.1.1.1");
+  assert.equal(clientKey({}), "unknown");
+});
+
+test("cacheKey: 약 10m 안의 좌표는 같은 키, 방향이 바뀌면 다른 키", () => {
+  const near: LegRequest = { from: { lat: 34.810001, lng: 126.39 }, to: leg.to };
+  assert.equal(cacheKey(leg), cacheKey(near));
+  assert.notEqual(cacheKey(leg), cacheKey({ from: leg.to, to: leg.from }));
+});
+
+function memoryStore() {
+  const cache = new Map<string, LegResult>();
+  const usage = new Map<string, number>();
+  const store: DirectionsStore = {
+    readCache: (keys) => Promise.resolve(keys.map((k) => cache.get(k))),
+    writeCache: (entries) => {
+      for (const e of entries) cache.set(e.key, e.leg);
+      return Promise.resolve();
+    },
+    usedOn: (day) => Promise.resolve(usage.get(day) ?? 0),
+    addUsage: (day, n) => {
+      usage.set(day, (usage.get(day) ?? 0) + n);
+      return Promise.resolve();
+    },
+  };
+  return { store, cache, usage };
+}
+
+const OK: LegResult = {
+  status: "ok",
+  durationMin: 5,
+  distanceM: 3000,
+  path: [leg.from, leg.to],
+  fetchedAt: "t",
+};
+const NOW = Date.UTC(2026, 10, 29, 3, 0, 0);
+
+function countingFetch(result: LegResult) {
+  const calls: LegRequest[] = [];
+  const fetchMany = (legs: LegRequest[]) => {
+    calls.push(...legs);
+    return Promise.resolve(legs.map(() => result));
+  };
+  return { calls, fetchMany };
+}
+
+test("resolveLegs: 같은 좌표 쌍은 캐시를 쓰고 네이버를 다시 부르지 않는다", async () => {
+  const { store, usage } = memoryStore();
+  const { calls, fetchMany } = countingFetch(OK);
+  assert.deepEqual(await resolveLegs([leg], store, fetchMany, NOW), [OK]);
+  assert.deepEqual(await resolveLegs([leg], store, fetchMany, NOW), [OK]);
+  assert.equal(calls.length, 1);
+  assert.equal(usage.get(kstDay(NOW)), 1, "캐시 적중은 하루 상한에 세지 않는다");
+});
+
+test("resolveLegs: 실패 결과는 캐시하지 않는다", async () => {
+  const { store, cache } = memoryStore();
+  await resolveLegs([leg], store, countingFetch({ status: "failed", reason: "x" }).fetchMany, NOW);
+  assert.equal(cache.size, 0);
+});
+
+test("resolveLegs: 하루 상한을 넘으면 네이버를 부르지 않고 429, 캐시에 있는 구간은 그대로", async () => {
+  const { store } = memoryStore();
+  const { calls, fetchMany } = countingFetch(OK);
+  await resolveLegs([leg], store, fetchMany, NOW, 1);
+  const over = await resolveLegs([{ from: leg.to, to: leg.from }], store, fetchMany, NOW, 1);
+  assert.ok(!Array.isArray(over));
+  assert.equal(over.status, 429);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(await resolveLegs([leg], store, fetchMany, NOW, 1), [OK]);
 });

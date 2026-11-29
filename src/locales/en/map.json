@@ -9,6 +9,7 @@
   },
   "directions": {
     "failed": "We couldn't load the route.",
-    "serverError": "Route server error ({{status}})"
+    "serverError": "Route server error ({{status}})",
+    "rateLimited": "Too many route lookups. Please try again in a moment."
   }
 }

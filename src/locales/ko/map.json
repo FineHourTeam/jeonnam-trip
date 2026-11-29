@@ -9,6 +9,7 @@
   },
   "directions": {
     "failed": "경로를 불러오지 못했어요.",
-    "serverError": "경로 조회 서버 응답 오류 ({{status}})"
+    "serverError": "경로 조회 서버 응답 오류 ({{status}})",
+    "rateLimited": "경로를 너무 많이 조회했어요. 잠시 후 다시 시도해 주세요."
   }
 }

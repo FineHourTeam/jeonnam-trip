@@ -15,6 +15,14 @@ export class DirectionsUnavailableError extends Error {
   }
 }
 
+/** 요청 제한(429) — message는 서버가 준 원인·다음 행동 문구 */
+export class DirectionsLimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DirectionsLimitError";
+  }
+}
+
 export async function fetchDrivingLeg(req: LegRequest, signal?: AbortSignal): Promise<LegResult> {
   const body: DirectionsRequestBody = { legs: [req] };
   const res = await fetch("/api/directions", {
@@ -23,6 +31,14 @@ export async function fetchDrivingLeg(req: LegRequest, signal?: AbortSignal): Pr
     body: JSON.stringify(body),
     signal,
   });
+  if (res.status === 429) {
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    throw new DirectionsLimitError(
+      typeof body?.error === "string"
+        ? body.error
+        : i18n.t("directions.rateLimited", { ns: "map" }),
+    );
+  }
   if (!res.ok) throw new DirectionsUnavailableError(res.status);
   const data = (await res.json()) as DirectionsResponseBody;
   const leg = data.legs[0];
