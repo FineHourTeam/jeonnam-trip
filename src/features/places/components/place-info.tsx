@@ -2,10 +2,11 @@
 // 확정된 사실(주차·예약·반려동물)만 적고, 모르는 값은 "확인 필요"로 남긴다 (기능명세 §3).
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SourceLinks } from "@/components/source-links";
 import { Badge } from "@/components/ui/badge";
 import type { FieldCheck, Place } from "@/shared/domain";
 import { formatDay } from "@/shared/lib/date";
-import { formatDotDate, safeHttpUrl, telHref } from "@/shared/lib/format";
+import { formatDotDate, telHref } from "@/shared/lib/format";
 import { placeText } from "@/shared/lib/content-text";
 import { formatPlaceRanges, hoursUnknown, weeklyRows } from "../lib/hours";
 
@@ -112,10 +113,6 @@ function CheckBadge({ check }: { check: FieldCheck }) {
 export function PlaceChecks({ place }: { place: Place }) {
   const { t, i18n } = useTranslation("places");
   const sources = [...new Set(CHECK_ROWS.map((k) => place.checks[k].source).filter(Boolean))];
-  const links = place.sources.flatMap((s) => {
-    const url = safeHttpUrl(s.url);
-    return url ? [{ url, label: s.label ?? new URL(url).hostname }] : [];
-  });
   return (
     <Section title={t("info.checksTitle")}>
       <ul className="flex flex-col gap-2 text-sm">
@@ -136,22 +133,7 @@ export function PlaceChecks({ place }: { place: Place }) {
           );
         })}
       </ul>
-      {links.length > 0 && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {links.map((l) => (
-            <li key={l.url}>
-              <a
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline-offset-4 hover:underline"
-              >
-                {t("info.viewSource", { label: l.label })}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SourceLinks sources={place.sources} text={(label) => t("info.viewSource", { label })} />
       {sources.length > 0 && (
         <p className="text-muted-foreground text-xs">
           {t("info.sources", { sources: sources.join(" / ") })}

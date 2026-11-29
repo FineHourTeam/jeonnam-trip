@@ -2,6 +2,7 @@
 // "확인됨"은 확인 당시 상태라 확인일을 함께 적는다 (docs/DESIGN.md § 톤).
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SourceLinks } from "@/components/source-links";
 import { Badge } from "@/components/ui/badge";
 import type { Festival, FieldCheck } from "@/shared/domain";
 import { formatDay } from "@/shared/lib/date";
@@ -144,6 +145,10 @@ export function FestivalChecks({ festival }: { festival: Festival }) {
           );
         })}
       </ul>
+      <SourceLinks
+        sources={festival.sources ?? []}
+        text={(label) => t("info.viewSource", { label })}
+      />
       {sources.length > 0 && (
         <p className="text-muted-foreground text-xs">
           {t("info.sources", { sources: sources.join(" / ") })}

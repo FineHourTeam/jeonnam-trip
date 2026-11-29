@@ -110,6 +110,33 @@ describe("content-form 변환", () => {
     expect(valuesToFestival("f1", values, credited).photoCredit).toBe(credited.photoCredit);
   });
 
+  it("관리자 저장이 축제 원문 링크(폼에 없는 칸)를 잃지 않는다", () => {
+    const sourced: Festival = {
+      ...festival,
+      sources: [
+        { platform: "other", url: "https://www.namdokorea.com/x", label: "남도여행길잡이" },
+      ],
+    };
+    const values = festivalSchema.parse(festivalToValues(sourced));
+    expect(valuesToFestival("f1", values, sourced)).toEqual(sourced);
+  });
+
+  it("장소 사진 출처는 사진이 그대로일 때만 남고, 사진을 바꾸면 버린다", () => {
+    const credited: Place = {
+      ...place,
+      photos: ["https://example.com/a.jpg"],
+      photoCredit: "사진: 강진군청 · 남도여행길잡이(namdokorea.com) · 공공누리 제4유형",
+    };
+    const values = placeSchema.parse(placeToValues(credited));
+    expect(valuesToPlace("p1", values, credited)).toEqual(credited);
+    const changed = valuesToPlace(
+      "p1",
+      { ...values, photos: ["https://example.com/b.jpg"] },
+      credited,
+    );
+    expect(changed.photoCredit).toBeUndefined();
+  });
+
   it("축제 기간을 줄이면 기간 밖 날짜 운영은 버리고, 늘린 날짜는 미확인으로 둔다", () => {
     const values = festivalToValues(festival);
     const f = valuesToFestival(

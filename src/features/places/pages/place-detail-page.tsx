@@ -139,6 +139,7 @@ function Photos({ place, name }: { place: Place; name: string }) {
       photos={place.photos}
       alt={(n) => t("detail.photoAlt", { name, n })}
       emptyLabel={t("detail.noPhotos")}
+      credit={place.photoCredit}
     />
   );
 }
