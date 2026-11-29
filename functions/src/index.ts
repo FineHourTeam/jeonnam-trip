@@ -3,7 +3,7 @@
 // `authKakao` — /api/auth/kakao. 카카오 시크릿이 없어도 경로 API 배포가 막히지 않게 함수를 나눈다.
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
+import type { Timestamp } from "firebase-admin/firestore";
 import { onRequest } from "firebase-functions/https";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions/logger";
@@ -35,14 +35,24 @@ const kakaoClientSecret = defineSecret("KAKAO_CLIENT_SECRET");
 
 // 서버 전용 컬렉션 — firestore.rules에 match가 없어 클라이언트는 읽고 쓸 수 없다 (Admin SDK만).
 // directionsCache는 expiresAt으로 만료를 판단하고, 지우기는 Firestore TTL 정책에 맡긴다 (운영가이드 § 10).
-const db = getFirestore();
-const cacheCol = db.collection("directionsCache");
-const usageDoc = (day: string) => db.collection("apiUsage").doc(`directions-${day}`);
+// firebase-admin/firestore는 불러오는 데 몇 초가 걸려 배포 분석(10초 제한)을 넘길 수 있다 — 첫 경로 요청 때 불러온다
+let firestoreModule: Promise<typeof import("firebase-admin/firestore")> | null = null;
+async function firestore() {
+  const m = await (firestoreModule ??= import("firebase-admin/firestore"));
+  const db = m.getFirestore();
+  return {
+    m,
+    db,
+    cacheCol: db.collection("directionsCache"),
+    usageDoc: (day: string) => db.collection("apiUsage").doc(`directions-${day}`),
+  };
+}
 // 경로 좌표가 아주 길면 문서 상한(1MiB)에 걸리므로 캐시하지 않는다
 const MAX_CACHED_JSON = 500_000;
 
 const directionsStore: DirectionsStore = {
   async readCache(keys) {
+    const { db, cacheCol } = await firestore();
     const snaps = await db.getAll(...keys.map((k) => cacheCol.doc(k)));
     const now = Date.now();
     return snaps.map((s) => {
@@ -54,8 +64,9 @@ const directionsStore: DirectionsStore = {
     });
   },
   async writeCache(entries) {
+    const { m, db, cacheCol } = await firestore();
     const batch = db.batch();
-    const expiresAt = Timestamp.fromMillis(Date.now() + CACHE_TTL_MS);
+    const expiresAt = m.Timestamp.fromMillis(Date.now() + CACHE_TTL_MS);
     for (const e of entries) {
       const json = JSON.stringify(e.leg);
       if (json.length <= MAX_CACHED_JSON) batch.set(cacheCol.doc(e.key), { leg: json, expiresAt });
@@ -66,10 +77,12 @@ const directionsStore: DirectionsStore = {
     });
   },
   async usedOn(day) {
+    const { usageDoc } = await firestore();
     return ((await usageDoc(day).get()).get("naverCalls") as number | undefined) ?? 0;
   },
   async addUsage(day, n) {
-    await usageDoc(day).set({ naverCalls: FieldValue.increment(n) }, { merge: true });
+    const { m, usageDoc } = await firestore();
+    await usageDoc(day).set({ naverCalls: m.FieldValue.increment(n) }, { merge: true });
   },
 };
 
