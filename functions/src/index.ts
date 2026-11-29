@@ -106,7 +106,12 @@ export const api = onRequest(
           directionsStore,
           async (legs) => (await getDirections({ legs }, creds)).legs,
           now,
-        ));
+        ).catch(async (err: unknown) => {
+          // Firestore(캐시·사용량)가 안 되면 경로는 그대로 조회한다. 네이버 호출 전에만 실패하므로 두 번 부르지 않는다.
+          // ponytail: 이때는 하루 상한이 빠진다 — 네이버 콘솔 일 한도가 마지막 상한이다 (운영가이드 § 10)
+          logger.error("directions store failed", err instanceof Error ? err.message : err);
+          return (await getDirections(body, creds)).legs;
+        }));
       if (!Array.isArray(result)) {
         res
           .set("Retry-After", String(result.retryAfterSec))
