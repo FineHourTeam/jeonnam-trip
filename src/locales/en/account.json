@@ -202,8 +202,14 @@
     "title": "Please agree to the terms",
     "description": "To keep using 머물전남, please agree to the required items below. We only ask once.",
     "agree": "Agree and continue",
-    "decline": "Don't agree and log out",
     "saveError": "We couldn't save your agreement. Please check your network connection and try again.",
-    "signOutError": "We couldn't log you out. Please try again in a moment."
+    "signOutError": "We couldn't log you out. Please try again in a moment.",
+    "withdraw": "Delete account",
+    "withdrawTitle": "Delete your account?",
+    "withdrawBody": "You can't use 머물전남 without agreeing to the terms. Your account, trips, saved places, SNS links, and share links will all be deleted and can't be restored.",
+    "withdrawAction": "Delete",
+    "withdrawing": "Deleting...",
+    "back": "Go back",
+    "reloginBody": "To delete your account safely, you need to have just logged in. Log in again, and when this window appears, delete your account once more."
   }
 }

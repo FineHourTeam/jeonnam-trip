@@ -1,4 +1,4 @@
-// 필수 동의 팝업 — 동의 기록이 없는 사람에게만 뜨고, 셋 다 체크해 저장해야 닫히며, 거절하면 로그아웃하는지 확인한다.
+// 필수 동의 팝업 — 동의 기록이 없는 사람에게만 뜨고, 셋 다 체크해 저장해야 닫히며, 거절하면 확인 뒤 탈퇴하는지 확인한다.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,12 +9,15 @@ import { ConsentGate } from "./consent-gate";
 const api = vi.hoisted(() => ({
   hasConsented: vi.fn<(uid: string) => Promise<boolean>>(),
   saveConsent: vi.fn<(uid: string) => Promise<void>>(),
+  deleteMyAccount: vi.fn<() => Promise<void>>(),
   signOutUser: vi.fn<() => Promise<void>>(),
+  RecentLoginRequiredError: class RecentLoginRequiredError extends Error {},
 }));
 vi.mock("../api/account-api", () => ({
   hasConsented: api.hasConsented,
   saveConsent: api.saveConsent,
-  deleteMyAccount: vi.fn(),
+  deleteMyAccount: api.deleteMyAccount,
+  RecentLoginRequiredError: api.RecentLoginRequiredError,
 }));
 vi.mock("../api/auth-api", () => ({
   signOutUser: api.signOutUser,
@@ -46,6 +49,7 @@ describe("ConsentGate", () => {
     vi.clearAllMocks();
     api.saveConsent.mockResolvedValue(undefined);
     api.signOutUser.mockResolvedValue(undefined);
+    api.deleteMyAccount.mockResolvedValue(undefined);
   });
 
   test("동의 기록이 없으면 팝업이 뜨고, 셋 다 체크해 저장하면 닫힌다", async () => {
@@ -76,13 +80,43 @@ describe("ConsentGate", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  test("동의하지 않으면 로그아웃한다", async () => {
+  test("회원 탈퇴는 한 번 더 확인받은 뒤 계정을 지우고, 돌아가기로 동의 화면에 돌아올 수 있다", async () => {
     api.hasConsented.mockResolvedValue(false);
     const user = userEvent.setup();
     renderGate();
 
-    await user.click(await screen.findByRole("button", { name: "동의하지 않고 로그아웃" }));
+    await user.click(await screen.findByRole("button", { name: "회원 탈퇴" }));
+    expect(screen.getByText("탈퇴할까요?")).toBeInTheDocument();
+    expect(api.deleteMyAccount).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "돌아가기" }));
+    await user.click(screen.getByRole("button", { name: "회원 탈퇴" }));
+    await user.click(screen.getByRole("button", { name: "탈퇴하기" }));
+    expect(api.deleteMyAccount).toHaveBeenCalledTimes(1);
+  });
+
+  test("로그인이 오래돼 지울 수 없으면 다시 로그인을 안내하고, 누르면 로그아웃한다", async () => {
+    api.hasConsented.mockResolvedValue(false);
+    api.deleteMyAccount.mockRejectedValue(new api.RecentLoginRequiredError());
+    const user = userEvent.setup();
+    renderGate();
+
+    await user.click(await screen.findByRole("button", { name: "회원 탈퇴" }));
+    await user.click(screen.getByRole("button", { name: "탈퇴하기" }));
+    await user.click(await screen.findByRole("button", { name: "다시 로그인하기" }));
     expect(api.signOutUser).toHaveBeenCalled();
+  });
+
+  test("탈퇴에 실패하면 확인 화면에 그대로 두고 안내한다", async () => {
+    api.hasConsented.mockResolvedValue(false);
+    api.deleteMyAccount.mockRejectedValue(new Error("offline"));
+    const user = userEvent.setup();
+    renderGate();
+
+    await user.click(await screen.findByRole("button", { name: "회원 탈퇴" }));
+    await user.click(screen.getByRole("button", { name: "탈퇴하기" }));
+    expect(await screen.findByText(/계정을 삭제하지 못했어요/)).toBeInTheDocument();
+    expect(screen.getByText("탈퇴할까요?")).toBeInTheDocument();
   });
 
   test("저장에 실패하면 팝업을 그대로 두고 다시 누르라고 안내한다", async () => {
