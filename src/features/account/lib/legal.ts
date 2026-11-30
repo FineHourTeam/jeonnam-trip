@@ -7,7 +7,7 @@ export interface LegalDoc {
   sections: { heading: string; body: (string | string[])[] }[];
 }
 
-/** 로그인 필수 동의 — 셋 다 true여야 로그인 버튼이 열린다 */
+/** 필수 동의 — 로그인한 뒤 동의 기록이 없으면 팝업으로 받고, 셋 다 true여야 저장할 수 있다 */
 export interface Consent {
   age: boolean;
   terms: boolean;
@@ -23,6 +23,8 @@ export const CONTACT_NAME = "김의현";
 export const CONTACT_EMAIL = "akrenddl0611@gmail.com";
 export const CONTACT_PHONE = "010-6878-4964";
 const EFFECTIVE_DATE = "2026. 11. 29.";
+/** 동의 기록에 남기는 약관 버전 (= 시행일). 시행일을 바꾸면 함께 바꾼다 */
+export const CONSENT_VERSION = "2026-11-29";
 
 export const TERMS: LegalDoc = {
   title: "서비스 이용약관",
@@ -57,7 +59,7 @@ export const TERMS: LegalDoc = {
     {
       heading: "제4조 (회원가입과 계정)",
       body: [
-        "만 14세 이상이면 회원으로 가입할 수 있어요. 로그인 화면에서 만 14세 이상인지 확인하고 이 약관과 개인정보 수집·이용에 동의한 뒤 카카오 또는 Google 계정으로 로그인하면 가입돼요.",
+        "만 14세 이상이면 회원으로 가입할 수 있어요. 카카오 또는 Google 계정으로 로그인한 뒤, 만 14세 이상인지 확인하고 이 약관과 개인정보 수집·이용에 동의하면 가입돼요.",
         "만 14세 미만인 사람은 가입할 수 없어요. 만 14세 미만인 것이 확인되면 운영자는 계정과 저장한 정보를 지체 없이 삭제해요.",
         "회원은 자기 카카오·Google 계정을 직접 관리해야 해요. 다른 사람의 계정으로 로그인하면 안 돼요.",
       ],
@@ -170,7 +172,10 @@ export const PRIVACY: LegalDoc = {
           "공유 링크로 공개한 코스",
         ],
         "서비스를 쓰는 동안 자동으로 남는 정보",
-        ["접속 IP 주소, 접속 일시, 브라우저·기기 정보"],
+        [
+          "접속 IP 주소, 접속 일시, 브라우저·기기 정보",
+          "약관·개인정보 수집·이용 동의 일시와 동의한 약관의 시행일",
+        ],
         "로그인하지 않고 작성 중인 코스와 SNS 링크는 서버로 보내지 않고, 쓰고 있는 기기의 브라우저 저장소에만 둬요.",
       ],
     },

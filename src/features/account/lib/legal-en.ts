@@ -37,7 +37,7 @@ export const TERMS_EN: LegalDoc = {
     {
       heading: "Article 4 (Membership and Accounts)",
       body: [
-        "Anyone aged 14 or older can become a member. You become a member by confirming on the login screen that you are 14 or older, agreeing to these terms and to the collection and use of personal information, and logging in with a Kakao or Google account.",
+        "Anyone aged 14 or older can become a member. You become a member by logging in with a Kakao or Google account, then confirming that you are 14 or older and agreeing to these terms and to the collection and use of personal information.",
         "People under 14 cannot become members. If a member is found to be under 14, the operator deletes the account and saved information without delay.",
         "Members are responsible for managing their own Kakao or Google accounts and must not log in with someone else's account.",
       ],
@@ -150,7 +150,10 @@ export const PRIVACY_EN: LegalDoc = {
           "Trips made public through share links",
         ],
         "Information recorded automatically during use",
-        ["IP address, access time, browser and device information"],
+        [
+          "IP address, access time, browser and device information",
+          "When you agreed to the terms and to the collection and use of personal information, and the effective date of the terms you agreed to",
+        ],
         "Trips and SNS links being written without logging in are not sent to the server; they stay only in the browser storage of the device in use.",
       ],
     },

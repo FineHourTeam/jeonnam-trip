@@ -1,4 +1,4 @@
-// 로그인·로그아웃 — 화면은 이 훅만 쓴다 (Firebase Auth·카카오 SDK는 api/ 경유).
+// 로그인·로그아웃·필수 동의·탈퇴 — 화면은 이 훅만 쓴다 (Firebase Auth·Firestore·카카오 SDK는 api/ 경유).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { paths } from "@/app/paths";
 import { useTripDraftStore } from "@/features/trips";
@@ -8,9 +8,31 @@ import {
   signOutUser,
   startKakaoLogin,
 } from "../api/auth-api";
-import { deleteMyAccount } from "../api/account-api";
+import { deleteMyAccount, hasConsented, saveConsent } from "../api/account-api";
 import { kakaoRedirectUriOf, type LoginProvider } from "../lib/login";
 import { useKakaoLoginStore } from "./use-kakao-login-store";
+
+const consentKey = (uid: string) => ["account", "consent", uid] as const;
+
+/** 필수 동의를 한 적이 있는지 (로그인한 사람만) */
+export function useConsented(uid: string) {
+  return useQuery({
+    queryKey: consentKey(uid),
+    queryFn: () => hasConsented(uid),
+    staleTime: Infinity,
+  });
+}
+
+/** 필수 동의를 저장한다 — 저장되면 useConsented가 true가 되어 팝업이 닫힌다 */
+export function useSaveConsent(uid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => saveConsent(uid),
+    onSuccess: () => {
+      qc.setQueryData(consentKey(uid), true);
+    },
+  });
+}
 
 /**
  * mutate("kakao" | "google") — 실패 시 LoginError(reason). 작성 중인 초안(localStorage)은 건드리지 않는다.

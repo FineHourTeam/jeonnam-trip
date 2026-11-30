@@ -13,6 +13,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ConsentGate } from "@/features/account";
 import { LANGUAGES } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { paths, patterns } from "./paths";
@@ -34,6 +35,9 @@ const TAB_PATHS: readonly string[] = [
   paths.myTrips,
   paths.account,
 ];
+
+/** 동의 팝업의 "보기"가 새 탭으로 여는 약관 화면 — 여기서는 팝업이 본문을 가리지 않게 띄우지 않는다 */
+const LEGAL_PATHS: readonly string[] = [paths.terms, paths.privacy];
 
 function subscribeScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -171,6 +175,10 @@ export function AppLayout() {
           )}
         </div>
       </header>
+
+      {authState.status === "authed" && !LEGAL_PATHS.includes(location.pathname) && (
+        <ConsentGate key={authState.user.uid} uid={authState.user.uid} />
+      )}
 
       <main className={cn("flex-1 md:pb-0", showTabs && "pb-20")}>
         <Outlet />

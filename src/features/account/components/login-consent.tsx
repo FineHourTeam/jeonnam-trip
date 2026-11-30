@@ -1,4 +1,4 @@
-// 로그인 필수 동의 — 만 14세 이상·서비스 이용약관·개인정보 수집·이용. 셋 다 체크해야 로그인 버튼이 열린다.
+// 필수 동의 체크 목록 — 만 14세 이상·서비스 이용약관·개인정보 수집·이용. 동의 팝업(consent-gate)이 쓰고, 셋 다 체크해야 저장할 수 있다.
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { paths } from "@/app/paths";

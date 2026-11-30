@@ -29,8 +29,7 @@
       "privacy": "I agree to the collection and use of my personal information",
       "view": "View",
       "viewTerms": "View Terms of Service",
-      "viewPrivacy": "View Privacy Policy",
-      "hint": "Agree to all required items to log in."
+      "viewPrivacy": "View Privacy Policy"
     }
   },
   "failure": {
@@ -198,5 +197,13 @@
   "errors": {
     "shareNotFound": "Sharing was turned off, or this link doesn't exist.",
     "shareInactive": "Sharing for this link was already turned off. Please create a new link."
+  },
+  "consentGate": {
+    "title": "Please agree to the terms",
+    "description": "To keep using 머물전남, please agree to the required items below. We only ask once.",
+    "agree": "Agree and continue",
+    "decline": "Don't agree and log out",
+    "saveError": "We couldn't save your agreement. Please check your network connection and try again.",
+    "signOutError": "We couldn't log you out. Please try again in a moment."
   }
 }
