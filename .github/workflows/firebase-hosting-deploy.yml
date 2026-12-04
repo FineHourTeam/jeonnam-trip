@@ -10,16 +10,21 @@
 
 name: Firebase Hosting Deploy
 
+# 2026-12-04: 수동 실행 전용 — main push · PR 로는 배포되지 않는다. 배포는 /deploy 스킬 또는
+# gh workflow run firebase-hosting-deploy.yml --ref main -f confirm=deploy (main 에서만 돈다). PR 미리보기 배포는 뺐다.
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "프로덕션에 배포합니다. 진행하려면 deploy 를 입력하세요."
+        required: true
+        default: ""
+
 
 jobs:
   build-and-deploy:
     # 포크 PR에는 시크릿이 없음 — 같은 레포 PR만 preview 배포
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'deploy'
     runs-on: ubuntu-latest
     # action-hosting-deploy가 PR에 체크를 만들고 preview URL 코멘트를 단다 — 기본 토큰은 읽기 전용이라 명시한다
     permissions:
@@ -50,17 +55,8 @@ jobs:
           VITE_KAKAO_JS_KEY: ${{ vars.VITE_KAKAO_JS_KEY }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
 
-      - name: Deploy preview (PR)
-        if: github.event_name == 'pull_request'
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: "jeonnam-trip"
-          expires: 7d
 
       - name: Deploy live (main)
-        if: github.event_name == 'push'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -74,7 +70,7 @@ jobs:
       # 배포된 사이트를 Googlebot처럼 확인 — 파비콘·OG가 실제로 200으로 나가는지, robots/noindex가 막지 않는지.
       # 저장소 Variables에 SITE_URL(예: https://example.com)을 등록하면 동작, 없으면 건너뜀.
       - name: 배포 후 웹 에셋 확인 (Googlebot 기준)
-        if: github.event_name == 'push' && vars.SITE_URL != ''
+        if: vars.SITE_URL != ''
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: node scripts/check-web-assets.mjs --url "$SITE_URL"
