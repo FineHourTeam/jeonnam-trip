@@ -4,11 +4,11 @@
 
 name: React CI
 
+# 2026-12-04: 수동 실행 전용 — 테스트는 개발할 때 로컬에서 돌린다(GitHub Actions 는 배포만 한다).
+# push · PR 로는 돌지 않는다. 필요할 때만 gh workflow run react-ci.yml --ref <브랜치>
 on:
-  push:
-    branches: [main, dev]
-  pull_request:
-    branches: [main, dev]
+  workflow_dispatch:
+
 
 jobs:
   verify:
